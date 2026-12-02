@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>Celine's HCDE 439 Physical Computing Page!</title>
+
+    <link href="style.css" rel="stylesheet" type="text/css" />
+    <style>
+      .header {
+        align-items: flex-start;
+      }
+
+      .header img {
+        width: 50%;
+        height: auto;
+        max-height: 600px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .header p {
+        flex: 1;
+      }
+
+      .code-section {
+        margin-bottom: 40px;
+      }
+
+      .code-section h1 {
+        margin-bottom: 0.5em;
+      }
+
+      .code-section p {
+        margin-bottom: 1em;
+      }
+
+      .code-section pre {
+        margin-left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 1em 1.25em;
+        background: #f6f6f6;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Celine's Assignment 6!</h1>
+    <p>
+      Here's a link to my Light Painter: <a href="a6-painter.html">Celine's Light Painter</a>. Feel free to try!
+    </p>
+    <div class="header">
+      <img src="images/a6/Operation.gif" />
+      <p>
+        This GIF shows that when I tilt the joystick, the brush moves and paints on my webpage, and the webpage
+        tells the Arduino to turn on the white LED. When I let go of the joystick, the brush stops and the LED
+        turns off.
+      </p>
+    </div>
+    <div class="code-section">
+      <h1>Here's the Arduino code snippet:</h1>
+      <pre><code>// Set the joystick's X axis pin to A0.
+const int xPin = A0;
+
+// Set the joystick's Y axis pin to A1.
+const int yPin = A1;
+
+// Set the joystick's button pin to 2.
+const int buttonPin = 2;
+
+// Set the LED pin to 9.
+const int ledPin = 9;
+
+// Send a message every 20 milliseconds.
+const unsigned long sendInterval = 20;
+
+// Wait 50 milliseconds so one press only counts once.
+const unsigned long debounceTime = 50;
+
+// Remember when the last message was sent.
+unsigned long lastSendTime = 0;
+
+// Remember the last button reading.
+int lastReading = HIGH;
+
+// Remember if the button is pressed.
+int buttonState = HIGH;
+
+// Remember when the button last changed.
+unsigned long lastChangeTime = 0;
+
+// Run this function once.
+void setup() {
+  // Start serial communication at 9600 baud, which matches the webpage.
+  Serial.begin(9600);
+
+  // Set the button pin as an input with the built-in pull-up resistor.
+  pinMode(buttonPin, INPUT_PULLUP);
+
+  // Set the LED pin as an output.
+  pinMode(ledPin, OUTPUT);
+
+  // Make sure the LED starts off.
+  digitalWrite(ledPin, LOW);
+}
+
+// Repeat this function continuously.
+void loop() {
+  // Check for messages from the webpage.
+  readFromWebpage();
+
+  // Check the button.
+  updateButton();
+
+  // Check whether it is time to send a new message.
+  if (millis() - lastSendTime &gt;= sendInterval) {
+    // Remember the time of this message.
+    lastSendTime = millis();
+
+    // Send the joystick readings to the webpage.
+    sendToWebpage();
+  }
+}
+
+// Turn the LED on or off based on what the webpage sends.
+void readFromWebpage() {
+  // Keep reading while there are characters waiting.
+  while (Serial.available() &gt; 0) {
+    // Read one character from the webpage.
+    char message = Serial.read();
+
+    // Check whether the webpage says the brush is moving.
+    if (message == '1') {
+      // Turn the LED on.
+      digitalWrite(ledPin, HIGH);
+    }
+    // Check whether the webpage says the brush has stopped.
+    else if (message == '0') {
+      // Turn the LED off.
+      digitalWrite(ledPin, LOW);
+    }
+  }
+}
+
+// Check whether the button is pressed.
+void updateButton() {
+  // Read the button pin, which is LOW when pressed.
+  int reading = digitalRead(buttonPin);
+
+  // Check whether the button changed.
+  if (reading != lastReading) {
+    // Remember when the button changed.
+    lastChangeTime = millis();
+  }
+
+  // Check whether the button has stayed the same for 50 milliseconds.
+  if (millis() - lastChangeTime &gt;= debounceTime) {
+    // Save the button reading.
+    buttonState = reading;
+  }
+
+  // Save this reading for the next check.
+  lastReading = reading;
+}
+
+// Send one line in the format "x,y,button" to the webpage.
+void sendToWebpage() {
+  // Read the X axis, which gives 0 to 1023 and about 512 at the center.
+  int xValue = analogRead(xPin);
+
+  // Read the Y axis, which gives 0 to 1023 and about 512 at the center.
+  int yValue = analogRead(yPin);
+
+  // Set pressed to 1 when the button is pressed and 0 when it is not.
+  int pressed = (buttonState == LOW) ? 1 : 0;
+
+  // Send the X value.
+  Serial.print(xValue);
+
+  // Send a comma to separate the values.
+  Serial.print(",");
+
+  // Send the Y value.
+  Serial.print(yValue);
+
+  // Send a comma to separate the values.
+  Serial.print(",");
+
+  // Send the button value and end the line.
+  Serial.println(pressed);
+}</code></pre>
+    </div>
+    <div class="header">
+      <p>
+        The Arduino sends one line to the webpage about 50 times per second in the format "x,y,button", for
+        example "512,509,0". I used millis() instead of delay() so the Arduino can keep checking for messages from
+        the webpage at the same time. When the webpage sends the character '1', the Arduino turns the LED on, and
+        when it sends '0', the Arduino turns the LED off.
+      </p>
+    </div>
+    <div class="code-section">
+      <h1>Here's the p5.js code snippet:</h1>
+      <p>
+        This snippet shows the two parts of my p5.js code that talk to the Arduino. The full p5.js file is here:
+        <a href="a6-painter.js">a6-painter.js</a>.
+      </p>
+      <pre><code>// Read all the new lines from the Arduino.
+function readArduino() {
+  // Stop here if the Arduino is not connected.
+  if (!port.opened()) return;
+
+  // Read one line, which looks like "x,y,button".
+  let str = port.readUntil("\n");
+
+  // Keep going while there are lines to read.
+  while (str.length &gt; 0) {
+    // Remove extra spaces and split the line at the commas.
+    let arr = str.trim().split(",");
+
+    // Check that the line has three numbers.
+    if (arr.length == 3 &amp;&amp; arr.every((v) =&gt; v != "" &amp;&amp; !isNaN(v))) {
+      // Use the A1 reading for left and right, because my joystick is turned sideways.
+      joyX = Number(arr[1]);
+
+      // Use the A0 reading for up and down, flipped so up moves the brush up.
+      joyY = 1023 - Number(arr[0]);
+
+      // Count this reading.
+      readings++;
+
+      // Check whether this is the 20th reading.
+      if (readings == 20) {
+        // Save the resting X value as the center.
+        centerX = joyX;
+
+        // Save the resting Y value as the center.
+        centerY = joyY;
+      }
+
+      // Read the button value, which is 1 when pressed and 0 when not pressed.
+      let button = Number(arr[2]);
+
+      // Check whether the button was just pressed.
+      if (button == 1 &amp;&amp; lastButton == 0) {
+        // Switch to the next color, going back to blue after black.
+        colorIndex = (colorIndex + 1) % COLORS.length;
+      }
+
+      // Remember the button value for the next line.
+      lastButton = button;
+    }
+
+    // Read the next line.
+    str = port.readUntil("\n");
+  }
+}
+
+// This part is inside draw(), after the brush moves.
+// Check whether the brush started or stopped moving.
+if (moving != wasMoving) {
+  // Only send a message when the Arduino is connected.
+  if (port.opened()) {
+    // Send "1" to turn the LED on when moving, or "0" to turn it off when stopped.
+    port.write(moving ? "1" : "0");
+  }
+
+  // Remember the moving state for the next frame.
+  wasMoving = moving;
+}</code></pre>
+    </div>
+    <div class="header">
+      <p>
+        I made the webpage only send a message when the brush starts or stops moving, instead of sending one every
+        frame. This way the Arduino only gets a '1' when I start painting and a '0' when I stop, so the LED turns on
+        and off at the right time without the webpage flooding the Arduino with the same message. I also read every
+        line the Arduino sends in each frame, so the brush always uses the newest joystick reading.
+      </p>
+    </div>
+    <div class="header">
+      <p>
+        This image shows my full setup with the light painter webpage open on my laptop, the Arduino, and the
+        breadboard. As I move the joystick, the green and blue lines are painted on the canvas, and the white LED
+        on the breadboard is on because the brush is moving. The Arduino is connected to my laptop with a USB
+        cable, which powers the circuit and carries the messages between the Arduino and the webpage.
+      </p>
+      <img src="images/a6/CircuitSetup.jpeg" />
+    </div>
+    <div class="header">
+      <img src="images/a6/CloseUp.jpeg" />
+      <p>
+        This close-up shows the Arduino, the breadboard, and the joystick module. The joystick's five pins are
+        connected with jumper wires: GND goes to the ground rail, +5V goes to the power rail, VRx goes to A0, VRy
+        goes to A1, and SW goes to pin 2. On the left side of the breadboard, pin 9 connects to a 220 Ω resistor
+        and the white LED, and the LED's short leg connects to the ground rail. I connected the joystick's signal
+        wires straight to the Arduino so they would not touch each other on the breadboard.
+      </p>
+    </div>
+    <div class="header">
+      <img src="images/a6/Schematic.png" />
+      <p>
+        This schematic shows both the inputs and the output of my circuit. For the inputs, I used a joystick
+        module, which has two 10 kΩ potentiometers inside and a pushbutton. Each potentiometer is connected between
+        5 V and ground, and its middle pin (the wiper) sends a voltage between 0 V and 5 V depending on how far the
+        joystick is tilted. I connected the X potentiometer (VRx) to A0 and the Y potentiometer (VRy) to A1 because
+        these are analog pins, which can read a range of voltages instead of only on and off. The joystick's button
+        (SW) connects to pin 2. I did not need an extra resistor for the button because I used the Arduino's
+        internal pull-up resistor (INPUT_PULLUP), which keeps pin 2 at 5 V until I press the button, which
+        connects it to ground (0 V).
+
+        For the output, I connected pin 9 to a 220 Ω resistor and then to the long leg of the white LED, and the
+        LED's short leg connects to ground. The resistor limits the current so the LED and the Arduino pin stay
+        safe. All of the grounds are connected together, so the joystick, the LED, and the Arduino share the same
+        0 V reference.
+      </p>
+    </div>
+    <div style="margin-bottom: 40px;">
+      <h2>Calculations</h2>
+
+      <h3>Joystick Readings</h3>
+      <p>
+        The Arduino's analogRead() turns a voltage between 0 V and 5 V into a number between 0 and 1023, so each
+        step is 5 V / 1023 = about 4.9 mV. When the joystick is resting in the middle, each wiper sits at about
+        half of 5 V, which is about 2.5 V, so the reading is 2.5 V / 5 V * 1023 = about 512. Tilting the joystick
+        all the way one way gives about 0 (0 V), and tilting it all the way the other way gives about 1023 (5 V).
+      </p>
+
+      <h3>Joystick to Brush Movement</h3>
+      <p>
+        A joystick never rests at exactly the same number, so small wobbles near the center would make the brush
+        drift. I ignore any reading within 80 of the resting center, which is 80 * 4.9 mV = about 0.39 V of
+        wobble. Outside this dead zone, I turn the tilt into speed with speed = (reading - center) / 512 * 5, so a
+        full tilt of about 512 gives 512 / 512 * 5 = 5 pixels per frame, which is about 300 pixels per second at 60
+        frames per second. My joystick is turned sideways, so I swapped the axes, and pushing up then gave bigger A0
+        numbers, but on a p5.js canvas a bigger Y means lower on the screen. To fix this, I use
+        Y = 1023 - A0 reading, so 0 becomes 1023 and 1023 becomes 0, and the center stays about the same.
+      </p>
+
+      <h3>220 Ω LED Resistor</h3>
+      <p>
+        I used a white LED, which drops about 3 V when it is on. When pin 9 is HIGH it gives 5 V, so the resistor
+        has 5 V - 3 V = about 2 V across it. Using Ohm's Law, the current is 2 V / 220 Ω = about 9 mA. This is
+        below the LED's usual 20 mA limit and below the Arduino pin's recommended 20 mA, so both stay safe, and the
+        LED is still bright enough to see.
+      </p>
+
+      <h3>Button Pull-Up</h3>
+      <p>
+        The Arduino's internal pull-up resistor is about 20 kΩ to 50 kΩ. When the button is not pressed, no current
+        flows and pin 2 reads 5 V (HIGH). When the button is pressed, pin 2 connects to ground and reads 0 V (LOW),
+        and only a tiny current flows, 5 V / 35,000 Ω = about 0.14 mA. The code waits 50 ms for the button to
+        settle before trusting a new reading, so one press only changes the color once.
+      </p>
+    </div>
+  </body>
+</html>
