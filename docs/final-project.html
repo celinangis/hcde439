@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>Celine's HCDE 439 Physical Computing Page!</title>
+
+    <link href="style.css" rel="stylesheet" type="text/css" />
+    <style>
+      .header {
+        align-items: flex-start;
+      }
+
+      .header img,
+      .header video {
+        width: 50%;
+        height: auto;
+        max-height: 600px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .header p {
+        flex: 1;
+      }
+
+      .code-section {
+        margin-bottom: 40px;
+      }
+
+      .code-section h1 {
+        margin-bottom: 0.5em;
+      }
+
+      .code-section p {
+        margin-bottom: 1em;
+      }
+
+      .code-section pre {
+        margin-left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 1em 1.25em;
+        background: #f6f6f6;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .section {
+        margin-bottom: 40px;
+      }
+
+      .section p {
+        margin-bottom: 1em;
+      }
+
+      .challenge {
+        flex: 1;
+      }
+
+      .challenge h3 {
+        margin-top: 0;
+        margin-bottom: 0.5em;
+      }
+
+      .section p {
+        margin-bottom: 1em;
+      }
+
+      .challenge {
+        flex: 1;
+      }
+
+      .challenge h3 {
+        margin-top: 0;
+        margin-bottom: 0.5em;
+      }
+
+      table {
+        border-collapse: collapse;
+        margin-bottom: 1em;
+      }
+
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f6f6f6;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Celine's Final Project: NightOWL!</h1>
+
+    <div class="section">
+      <h2>Overview</h2>
+      <p>
+        NightOWL is a hands-free, motion-activated desk lamp. When I am studying late or coming back to my desk at
+        night, I do not want to fumble around in the dark for a light switch. NightOWL turns on by itself when it
+        sees me move, but only when the room is actually dark, so it never turns on during the day. It stays on
+        while I am moving nearby, then turns itself off after a time I set with a knob, or as soon as the room
+        lights come back on. It also beeps higher when it turns on and lower when it turns off, so I can tell
+        what it is doing without looking.
+      </p>
+    </div>
+
+    <div class="header">
+      <img src="images/fp/Operation.gif" />
+      <p>
+        This GIF shows NightOWL on my desk. With the room lights on, waving at the lamp does nothing because the
+        room is bright. When the room is dark and I move, the lamp turns on with a high beep. When the room lights
+        come back on, the lamp turns itself off about 3 seconds later with a lower beep.
+      </p>
+    </div>
+
+    <div class="header">
+      <video src="images/fp/Demo.mp4#t=1" controls playsinline preload="metadata"></video>
+      <p>
+        This video shows my full 1-minute demo with sound. It shows how I would actually use NightOWL. I walk up to
+        my desk in the dark to grab my water bottle, the lamp turns on for me, and then the lamp turns off by
+        itself when I do not need it anymore. It also shows that the lamp stays off when the room is bright, even
+        when there is motion.
+      </p>
+    </div>
+
+    <div class="section">
+      <h2>Bill of Materials</h2>
+      <table>
+        <tr>
+          <th>Part</th>
+          <th>Amount</th>
+          <th>What it does</th>
+        </tr>
+        <tr>
+          <td>Elegoo UNO R3 (Arduino Uno)</td>
+          <td>1</td>
+          <td>Reads the sensors and controls the lamp and the buzzer.</td>
+        </tr>
+        <tr>
+          <td>HC-SR501 PIR motion sensor</td>
+          <td>1</td>
+          <td>Input: detects when someone moves nearby.</td>
+        </tr>
+        <tr>
+          <td>Photoresistor</td>
+          <td>1</td>
+          <td>Input: measures how bright the room is.</td>
+        </tr>
+        <tr>
+          <td>10 kΩ potentiometer</td>
+          <td>1</td>
+          <td>Input: the timer knob that sets how long the lamp stays on.</td>
+        </tr>
+        <tr>
+          <td>LED</td>
+          <td>1</td>
+          <td>Output: the lamp light.</td>
+        </tr>
+        <tr>
+          <td>Passive buzzer</td>
+          <td>1</td>
+          <td>Output: beeps when the lamp turns on and off.</td>
+        </tr>
+        <tr>
+          <td>10 kΩ resistor</td>
+          <td>1</td>
+          <td>Makes a voltage divider with the photoresistor.</td>
+        </tr>
+        <tr>
+          <td>220 Ω resistor</td>
+          <td>1</td>
+          <td>Limits the current through the LED.</td>
+        </tr>
+        <tr>
+          <td>Breadboard and jumper wires</td>
+          <td>1 set</td>
+          <td>Connects everything to the Arduino.</td>
+        </tr>
+        <tr>
+          <td>White box, frosted plastic, and tape</td>
+          <td>1</td>
+          <td>The lamp body that holds the circuit and spreads out the light.</td>
+        </tr>
+        <tr>
+          <td>USB cable</td>
+          <td>1</td>
+          <td>Powers the Arduino from my laptop.</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="header">
+      <p>
+        This image shows the finished lamp body. I put the whole circuit inside a tall white box and covered the
+        front with frosted plastic so the light from the LED spreads out softly instead of being one bright dot.
+        The USB cable comes out of the bottom so the lamp can sit on my desk with only one wire.
+      </p>
+      <img src="images/fp/Enclosure.jpeg" />
+    </div>
+
+    <div class="code-section">
+      <h1>Here's the Arduino code:</h1>
+      <pre><code>// PINS
+const int PIR_PIN    = 2;    
+const int LDR_PIN    = A0;   
+const int POT_PIN    = A1;   
+const int LAMP_PIN   = 7;    
+const int BUZZER_PIN = 8;    
+
+// Below this reading, room is considered dark
+const int DARK_THRESHOLD = 120;
+// Above this reading, room is considered bright
+const int BRIGHT_THRESHOLD = 220;           
+// Light stays on for this long when room switches from dark to bright
+const unsigned long BRIGHT_OFF_MS = 3000;   
+// PIR must stay HIGH for this long to count as actual motion
+const unsigned long DEBOUNCE_MS = 200;      
+// Time for PIR to warm-up during startup
+const unsigned long PIR_WARMUP_MS = 3000; 
+// Minimum number of seconds for light to stay on (tuned with potentiometer)
+const unsigned long MIN_ON_SEC = 5; 
+// Maximum number of seconds for light to stay on (tuned with potentiometer)
+const unsigned long MAX_ON_SEC = 10;
+// Serial monitor prints at this rate
+const unsigned long PRINT_EVERY_MS = 500; 
+// Baud rate
+const long BAUD = 9600;
+
+// Higher beep when light turns on
+const int ON_BEEP_HZ = 1000; 
+// Lower beep when light turns off
+const int OFF_BEEP_HZ = 500;    
+// Beep for this duration when light turns on
+const unsigned long ON_BEEP_MS = 100;
+// Beep for this duration when light turns off
+const unsigned long OFF_BEEP_MS = 200;
+
+// Boolean to indicate whether lamp is on or off
+bool lampOn = false;
+// Boolean to indicate whether PIR has been HIGH for long enough
+bool motionPending = false;
+// Time when PIR first when HIGH, to check if it has been HIGH long enough
+unsigned long motionStart = 0;
+// Time when last real motion is detected
+unsigned long lastMotion = 0;
+// Time to indicate when serial monitor is last updated
+unsigned long lastPrint = 0;
+// Indicate whether light has turned bright long enough for lamp to turn off
+bool brightPending = false;
+// Time when room first became bright
+unsigned long brightStart = 0;
+
+// Function to make the buzzer sound
+void beep(int hz, unsigned long ms) {
+    tone(BUZZER_PIN, hz, ms);
+}
+
+// Function to turn on the lamp and make on buzzer sound
+void turnLampOn() {
+  lampOn = true;
+  lastMotion = millis();
+  digitalWrite(LAMP_PIN, HIGH);
+  beep(ON_BEEP_HZ, ON_BEEP_MS);
+  Serial.println("&gt;&gt;&gt; LAMP ON (motion + dark)");
+}
+
+// Function to turn off lamp and make off buzzer sound
+void turnLampOff(const char* reason) {
+  lampOn = false;
+  brightPending = false;
+  digitalWrite(LAMP_PIN, LOW);
+  beep(OFF_BEEP_HZ, OFF_BEEP_MS);
+  Serial.print("&gt;&gt;&gt; LAMP OFF: ");
+  Serial.println(reason);
+}
+
+void setup() {
+  Serial.begin(BAUD);
+  pinMode(PIR_PIN, INPUT);
+  pinMode(LAMP_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(LAMP_PIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
+  // Warmup time so PIR starts fresh after startup
+  Serial.println("PIR warming up (3 s)...");
+  delay(PIR_WARMUP_MS);
+  // Little beep to indicate NightOwl is ready
+  beep(ON_BEEP_HZ, 50);
+  Serial.println("NightOWL ready");
+}
+
+void loop() {
+  // Current time
+  unsigned long now = millis();
+
+  // Only count as actual motion if PIR reading is high for as long as DEBOUNCE_MS
+  bool readPIR = digitalRead(PIR_PIN) == HIGH;
+  if (readPIR &amp;&amp; !motionPending) { 
+    motionPending = true; 
+    motionStart = now; 
+  }
+  if (!readPIR) {
+    motionPending = false;
+  }
+  bool motion = motionPending &amp;&amp; (now - motionStart &gt;= DEBOUNCE_MS);
+
+  // Read room brightness
+  int light = analogRead(LDR_PIN);
+  // Read potentiometer tuning
+  unsigned long onTimeMs = map(analogRead(POT_PIN), 0, 1023, MIN_ON_SEC, MAX_ON_SEC) * 1000UL;
+
+  // If lamp is off ...
+  if (!lampOn) {
+    // Turn lamp on if room is dark and there is actual motion
+    if (motion &amp;&amp; light &lt; DARK_THRESHOLD) {
+      turnLampOn();
+    }
+  } else {  // If lamp is on ...
+    // Record last actual motion
+    if (motion) {
+      lastMotion = now;
+    }
+
+    // If room turns bright ...
+    if (light &gt; BRIGHT_THRESHOLD) {
+      // Indicate that room just turned bright
+      if (!brightPending) { 
+        brightPending = true; 
+        brightStart = now; 
+      }
+
+      // Turn lamp off if room has been bright for long enough
+      if (now - brightStart &gt;= BRIGHT_OFF_MS) {
+        turnLampOff("room is bright");
+      }
+    } else {
+      // Room is still dark
+      brightPending = false;
+    }
+
+    // Turn lamp off is it has been on without motion for long enough
+    if (lampOn &amp;&amp; now - lastMotion &gt;= onTimeMs) {
+      turnLampOff("timer ended");
+    }
+  }
+
+  // Print to serial monitor if it has been long enough since last print to serial monitor
+  if (now - lastPrint &gt;= PRINT_EVERY_MS) {
+    Serial.print("Light: ");    Serial.print(light);
+    Serial.print("  Dark: ");   Serial.print(light &lt; DARK_THRESHOLD ? "yes" : "no");
+    Serial.print("  Motion: "); Serial.print(motion);
+    Serial.print("  Timer: ");  Serial.print(onTimeMs / 1000); Serial.print("s");
+    Serial.print("  Lamp: ");   Serial.println(lampOn ? "ON" : "off");
+    lastPrint = now;
+  }
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <h2>How It Works</h2>
+      <p>
+        The lamp is always either off and waiting, or on with a timer running. While it is off, the Arduino checks
+        if there is motion and if the room is dark at the same time. When both are true, it turns the lamp on and
+        plays the higher beep.
+      </p>
+      <p>
+        While the lamp is on, every new motion restarts the timer, so it stays on as long as I am moving nearby. The
+        lamp turns off and plays the lower beep when I stop moving for longer than the time set by the
+        potentiometer, or when the room stays bright for 3 seconds.
+      </p>
+      <p>
+        I added a few checks to make it more reliable. The PIR signal has to stay HIGH for 200 ms before it counts
+        as motion, so quick blips do not turn the lamp on. While the lamp is on, the code ignores whether the room
+        is dark, so the lamp's own light cannot confuse it. I also used two light thresholds instead of one. The
+        room counts as dark below 120 and bright above 220. If I used one number for both, a reading hovering right
+        around it would make the lamp flicker on and off. I used millis() instead of delay() in loop() so the
+        Arduino can keep checking every sensor while it times things, and tone() plays the beep in the background.
+      </p>
+    </div>
+
+    <div class="header">
+      <img src="images/fp/Schematic.png" />
+      <p>
+        This schematic shows my three inputs and two outputs. The PIR sensor is powered by 5 V and ground, and its
+        OUT pin connects to pin 2. It is a digital sensor, so it only sends HIGH (motion) or LOW (no motion), which
+        is why it goes on a digital pin.
+
+        The photoresistor and the 10 kΩ resistor make a voltage divider between 5 V and ground, and the point
+        between them connects to A0. The photoresistor's resistance goes down when there is more light, so the
+        voltage at A0 goes up when the room is bright and down when it is dark. I used an analog pin because I need
+        a range of brightness values, not just on and off.
+
+        The potentiometer is connected between 5 V and ground, and its middle pin connects to A1, so turning the
+        knob changes the voltage from 0 V to 5 V. For the outputs, pin 7 goes through a 220 Ω resistor to the
+        LED's long leg, and the LED's short leg goes to ground. Pin 8 goes to the passive buzzer's + leg, and its
+        other leg goes to ground. All the grounds are connected together so every part shares the same 0 V.
+      </p>
+    </div>
+    <div class="header">
+      <p>
+        This image shows the circuit inside the lamp body from above. The PIR sensor sits at the end of the box
+        facing out so it can see me moving, and it connects to the Arduino with jumper wires. The breadboard holds
+        the photoresistor, the potentiometer, the LED, and the buzzer, and the Arduino sits along the side so the
+        USB cable can reach it.
+      </p>
+      <img src="images/fp/InsideBox.jpeg" />
+    </div>
+    <div class="header">
+      <img src="images/fp/CircuitCloseUp.jpeg" />
+      <p>
+        This close-up shows the wiring between the Arduino and the breadboard. The Arduino's 5 V and ground go to
+        the breadboard's power rails, so every part can share them. The other jumper wires connect the
+        PIR to pin 2, the photoresistor divider to A0, the potentiometer to A1, the LED to pin 7, and the buzzer to
+        pin 8.
+      </p>
+    </div>
+
+    <div class="section">
+      <h2>Calculations</h2>
+
+      <h3>Photoresistor Voltage Divider</h3>
+      <p>
+        The voltage at A0 is V = 5 V * 10 kΩ / (10 kΩ + R photoresistor), and analogRead() turns 0 V to 5 V into a
+        number from 0 to 1023. My dark threshold of 120 is 120 / 1023 * 5 V = about 0.59 V, which happens when the
+        photoresistor is about 10 kΩ * (1023 / 120 - 1) = about 75 kΩ. My bright threshold of 220 is
+        220 / 1023 * 5 V = about 1.08 V, which happens when the photoresistor is about
+        10 kΩ * (1023 / 220 - 1) = about 37 kΩ. So the room counts as dark when the photoresistor is above about
+        75 kΩ, and bright when it drops below about 37 kΩ.
+      </p>
+
+      <h3>Potentiometer to Timer</h3>
+      <p>
+        The code uses map() to turn the potentiometer reading from 0 to 1023 into 5 to 10 seconds, which is
+        seconds = 5 + reading / 1023 * (10 - 5). With the knob all the way down (0), the lamp stays on for 5
+        seconds, halfway (about 512) gives about 7 seconds, and all the way up (1023) gives 10 seconds. Then I
+        multiply by 1000 to get milliseconds, because millis() counts in milliseconds.
+      </p>
+
+      <h3>220 Ω LED Resistor</h3>
+      <p>
+        When pin 7 is HIGH it gives 5 V, and the LED drops about 2 V, so the resistor has 5 V - 2 V = about 3 V
+        across it. Using Ohm's Law, the current is 3 V / 220 Ω = about 14 mA. This is below the LED's usual 20 mA
+        limit and the Arduino pin's recommended 20 mA, so both stay safe.
+      </p>
+
+      <h3>Timing</h3>
+      <p>
+        The PIR has to stay HIGH for 200 ms, which is 200 / 1000 = 0.2 seconds, before it counts as motion. The
+        room has to stay above 220 for 3000 ms, which is 3000 / 1000 = 3 seconds, before the lamp turns off. The
+        on beep is 1000 Hz for 100 ms, and the off beep is 500 Hz for 200 ms, so the off beep is one octave
+        lower and twice as long, which makes the two easy to tell apart.
+      </p>
+    </div>
+
+    <div class="section">
+      <h2>Process</h2>
+      <p>
+        I wanted a lamp I would not have to search for in the dark, so I started by asking if someone is there and
+        if it is dark. That is why I picked a PIR sensor for motion and a photoresistor for light, and added a
+        potentiometer so I can choose how long the lamp stays on. For the outputs, I used an LED as the lamp and a
+        buzzer that beeps when the lamp turns on and off, so I can hear what the lamp is doing. I planned NightOWL
+        in three weeks. First I got the PIR and the photoresistor reading reliably, then I got the LED and
+        potentiometer timer logic working, and last I built the lamp body. My approach was to test every part by itself and print its raw values to the
+        Serial Monitor before putting everything together, so when something broke I knew where to look. Here are
+        the challenges I ran into and how I solved them.
+      </p>
+    </div>
+    <div class="header">
+      <img src="images/fp/PIRPins.jpeg" />
+      <div class="challenge">
+        <h3>Challenge 1: Wiring the PIR sensor</h3>
+        <p>
+          The PIR sensor in my kit had no labels for its pins, and at
+          first I wired it wrong, so the reading was stuck either always HIGH or always LOW. To fix it, I found the
+          small protection diode on the board, which sits next to the 5 V pin. The middle pin is always OUT, so the
+          other outer pin had to be ground. Once I rewired it as 5 V, OUT to pin 2, and ground, the sensor started
+          responding.
+        </p>
+      </div>
+    </div>
+    <div class="section">
+      <div class="challenge">
+        <h3>Challenge 2: Flickering readings</h3>
+        <p>
+          While I was testing the wiring, the reading on pin 2 jumped
+          between 0 and 1 every few milliseconds. A real PIR never switches that fast, so I learned that the pin was
+          "floating." The wire was not making a solid connection, so the pin picked up electrical noise. I tested the
+          pin by connecting it straight to ground, which gave a steady 0, and that showed me the Arduino was fine and
+          the problem was a loose connection. Pushing the jumper wires in firmly fixed it.
+        </p>
+      </div>
+    </div>
+    <div class="header">
+      <img src="images/fp/PIRKnobs.jpeg" />
+      <div class="challenge">
+        <h3>Challenge 3: The PIR detected motion nonstop</h3>
+        <p>
+          After the wiring was correct, the PIR read 1 all the
+          time, even when nothing was moving. At first I thought my code was wrong, but the problem was the two
+          orange knobs on the sensor. One sets how long the output stays HIGH after motion, and it was turned up so
+          high that the output never went LOW. The other sets the sensitivity, and it was picking up too much
+          movement. These knobs have no labels and no stopping point, so they spin all the way around, and left and
+          right flipped depending on how I held the board. To tune them, I covered the sensor with a cup and turned
+          one knob a little at a time while watching the Serial Monitor until the output dropped to 0 and only went
+          HIGH for a few seconds after I waved my hand.
+        </p>
+      </div>
+    </div>
+    <div class="header">
+      <div class="challenge">
+        <h3>Challenge 4: The photoresistor barely changed</h3>
+        <p>
+          When I first wired the photoresistor, it read 1023
+          with the lights on and only dropped to about 1017 when I covered it. A working divider should drop much
+          more, so I traced the ground path from the resistor to the breadboard rail to the Arduino and found a
+          ground wire that was not connected properly. Without ground, A0 was just reading 5 V through the
+          photoresistor. After I fixed it, it read about 560 with the lights on and about 50 with them off.
+        </p>
+      </div>
+      <img src="images/fp/Prototype.jpeg" />
+    </div>
+    <div class="section">
+      <div class="challenge">
+        <h3>Challenge 5: Tuning the light thresholds</h3>
+        <p>
+          I first picked my dark and bright thresholds from those
+          readings, but they were either too high or too low for the room, so the lamp did not work the way I wanted.
+          Sometimes it turned on when the room was not dark enough, and sometimes it would not turn on at all. I kept
+          testing in the room with the lights on and off, watching the Light value in the Serial Monitor, and
+          adjusted the thresholds until the lamp behaved right. I ended with dark below 120 and bright above 220.
+        </p>
+      </div>
+      <div class="challenge">
+        <h3>Challenge 6: The lamp did not turn off when the room got bright</h3>
+        <p>
+          My first version only turned the
+          lamp off when the timer ran out, so if someone turned the room lights on, the lamp stayed on. I added a
+          rule that turns the lamp off once the room has been bright for 3 seconds.
+        </p>
+      </div>
+      <div class="challenge">
+        <h3>Challenge 7: Building the lamp body</h3>
+        <p>
+          Last, I moved the circuit from my desk into a tall white box.
+          I placed the PIR sensor at the end of the box facing out so it could still see motion, and covered the
+          front with frosted plastic so the LED's light spreads out instead of being one bright dot.
+        </p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Lesson Learned</h2>
+      <p>
+        Most of my bugs came from the hardware, not the code, like a loose ground wire and a PIR knob turned up too
+        high. Testing each sensor on its own made these problems much easier to find. Printing the raw values to
+        the Serial Monitor also let me set my light thresholds from real readings instead of guessing.
+      </p>
+    </div>
+  </body>
+</html>
