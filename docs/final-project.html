@@ -103,8 +103,10 @@
     <div class="section">
       <h2>Overview</h2>
       <p>
-        NightOWL is a hands-free, motion-activated desk lamp. When I am studying late or coming back to my desk at
-        night, I do not want to fumble around in the dark for a light switch. NightOWL turns on by itself when it
+        NightOWL is a hands-free, motion-activated desk lamp. I built it for people like me who are too lazy to
+        turn a night lamp on and off, who forget to turn it off, or who wake up in the middle of the night and need
+        to find something on their desk. It also saves electricity, because the lamp is only on when someone
+        needs it. NightOWL turns on by itself when it
         sees me move, but only when the room is actually dark, so it never turns on during the day. It stays on
         while I am moving nearby, then turns itself off after a time I set with a knob, or as soon as the room
         lights come back on. It also beeps higher when it turns on and lower when it turns off, so I can tell
@@ -124,9 +126,9 @@
     <div class="header">
       <video src="images/fp/Demo.mp4#t=1" controls playsinline preload="metadata"></video>
       <p>
-        This video shows my full 1-minute demo with sound. It shows how I would actually use NightOWL. A user  walk up to
-        the desk in the dark to grab the water bottle, the lamp turns on for the user, and then the lamp turns off by
-        itself when user do not need it anymore. It also shows that the lamp stays off when the room is bright, even
+        This video shows my full 1-minute demo with sound. It shows how I would actually use NightOWL. A user walks up to
+        the desk in the dark to grab a water bottle, the lamp turns on for the user, and then the lamp turns off by
+        itself when the user does not need it anymore. It also shows that the lamp stays off when the room is bright, even
         when there is motion.
       </p>
     </div>
@@ -424,6 +426,82 @@ void loop() {
     </div>
 
     <div class="section">
+      <h2>How to Build It</h2>
+      <h3>Wiring</h3>
+      <table>
+        <tr>
+          <th>Part</th>
+          <th>Part pin</th>
+          <th>Connects to</th>
+        </tr>
+        <tr>
+          <td>PIR sensor</td>
+          <td>VCC / OUT / GND</td>
+          <td>5 V / pin 2 / GND</td>
+        </tr>
+        <tr>
+          <td>Photoresistor</td>
+          <td>One leg / other leg</td>
+          <td>5 V / A0 and the 10 kΩ resistor</td>
+        </tr>
+        <tr>
+          <td>10 kΩ resistor</td>
+          <td>One leg / other leg</td>
+          <td>A0 and the photoresistor / GND</td>
+        </tr>
+        <tr>
+          <td>10 kΩ potentiometer</td>
+          <td>Outer leg / middle leg / outer leg</td>
+          <td>5 V / A1 / GND</td>
+        </tr>
+        <tr>
+          <td>220 Ω resistor</td>
+          <td>One leg / other leg</td>
+          <td>Pin 7 / LED long leg</td>
+        </tr>
+        <tr>
+          <td>LED</td>
+          <td>Long leg / short leg</td>
+          <td>220 Ω resistor / GND</td>
+        </tr>
+        <tr>
+          <td>Passive buzzer</td>
+          <td>+ leg / other leg</td>
+          <td>Pin 8 / GND</td>
+        </tr>
+      </table>
+
+      <h3>Uploading the Code</h3>
+      <p>
+        I opened the code in the Arduino IDE, chose Arduino Uno as the board, and uploaded it. The code does not
+        need any extra libraries. After uploading, I opened the Serial Monitor at 9600 baud, which prints the
+        light reading, whether the room is dark, whether there is motion, the timer, and whether the lamp is on
+        every half second.
+      </p>
+
+      <h3>Tuning the PIR Sensor</h3>
+      <p>
+        When working with the PIR sensor, you really need to tweak and play around with it. The PIR has two small
+        orange knobs that you turn with a screwdriver. One sets the sensitivity, which is how much movement it
+        needs to detect motion, and the other sets the time delay, which is how long the output stays HIGH after
+        it detects motion. I adjusted both until the PIR only reacted when I wanted it to and was as sensitive as I
+        wanted. I turned the time delay down to its shortest setting, because my code already decides how long the
+        lamp stays on. In my code, the PIR also has to read HIGH for at least 0.2 seconds before it counts as real
+        motion, so quick blips do not turn the lamp on. Anyone can change this by editing DEBOUNCE_MS.
+      </p>
+
+      <h3>Setting the Light Thresholds</h3>
+      <p>
+        The light thresholds depend on how dark you want the room to be before the lamp turns on. I wanted my lamp
+        to turn on only when the room is completely pitch dark with no light at all. To find that number, I turned
+        off all the lights in my room and watched the light reading in the Serial Monitor. Then I used my readings
+        to set DARK_THRESHOLD (120) and BRIGHT_THRESHOLD (220) in the code. Every room is different, so anyone
+        building NightOWL should measure their own room the same way and change these two numbers. The bright
+        threshold should stay higher than the dark threshold so the lamp does not flicker.
+      </p>
+    </div>
+
+    <div class="section">
       <h2>Calculations</h2>
 
       <h3>Photoresistor Voltage Divider</h3>
@@ -463,8 +541,11 @@ void loop() {
     <div class="section">
       <h2>Process</h2>
       <p>
-        I wanted a lamp I would not have to search for in the dark, so I started by asking if someone is there and
-        if it is dark. That is why I picked a PIR sensor for motion and a photoresistor for light, and added a
+        I got the idea from my own night lamp. I am always too lazy to turn it on and off, especially when it is
+        dark and I am in the middle of falling asleep. I also often forget to turn it off, which wastes
+        electricity, and when I wake up in the middle of the night, I have to search for the switch before I can
+        find anything on my desk. So I wanted a lamp that turns on by itself only when someone is there and it is
+        dark, and turns itself off when nobody needs it. That is why I picked a PIR sensor for motion and a photoresistor for light, and added a
         potentiometer so I can choose how long the lamp stays on. For the outputs, I used an LED as the lamp and a
         buzzer that beeps when the lamp turns on and off, so I can hear what the lamp is doing. I planned NightOWL
         in three weeks. First I got the PIR and the photoresistor reading reliably, then I got the LED and
